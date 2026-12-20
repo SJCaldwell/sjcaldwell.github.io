@@ -778,6 +778,11 @@ button#theme-toggle svg {
   text-align: left;
 }
 
+.post-content mjx-container[display="true"] {
+  overflow-x: auto;
+  padding-block: .2em;
+}
+
 .post-content table {
   display: block;
   overflow-x: auto;
