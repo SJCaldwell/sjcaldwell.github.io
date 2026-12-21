@@ -48,7 +48,7 @@ We ended up starting with:
 
 ### Training Dynamics
 
-This also provides us with an (ambitious) goal. How close can we get to the performance of native thinking mode using rlvr using about 15x less tokens?
+This also provides us with an (ambitious) goal. How close can we get to the performance of native thinking mode using RLVR using about 15x less tokens?
 
 ## GRPO
 
