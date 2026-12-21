@@ -52,7 +52,7 @@ This also provides us with an (ambitious) goal. How close can we get to the perf
 
 ## GRPO
 
-GRPO (Group Relative Policy Optimization) is pretty "old school" these days, but it's worth examining briefly to understand its common variants and put us in the mindset for looking at what objective we're optimizing for. It's easy to think at the level of "I am optimizing for the reward!" and concern ourselves exclusively with environments and their hackability. We're trying to look more at the recipe used to compress that into a model. Also, my good friend Tori at Dreadnode made this sticker for me and this post is a good a place as any to memorialize it.
+GRPO (Group Relative Policy Optimization) is pretty "old school" these days, but it's worth examining briefly to understand its common variants and put us in the mindset for looking at what objective we're optimizing for. It's easy to think at the level of "I am optimizing for the reward" and concern ourselves exclusively with environments and their hackability. We're trying to look more at the recipe used to compress that into a model. Also, my good friend Tori at Dreadnode made this sticker for me and this post is a good a place as any to memorialize it.
 
 {{< figure src="img1_grpo_or_gtfo.png" alt="" caption="" >}}
 
@@ -96,7 +96,7 @@ In this run our base model had a pass@1 on dev tasks around 42%. At the end of t
 That's nice to know, and makes it seem we must have learned something. But pass@1 can hide things from you that you'd rather know. For example, you may have lost some diversity in your policy's sampling ability. With just this chart there's not enough information to know. Let's look at pass@16.
 
 {{< figure src="img4-pass@16.png" alt="" caption="" >}}
-This tells a less flattering story how training went. Our pass@16 has stayed about the same, maybe risen very slightly. So we may have become more consistent at solving some problems (easy ones?) but we have not gained a lot of capability. It's not as bad as it could be - pass@16 could have gone down! This sounds a bit strange, but it's worth covering because there are some intuitions around mode sharpening vs capability expansion in there.
+This tells a less flattering story how training went. Our pass@16 has stayed about the same, maybe risen very slightly. So we may have become more consistent at solving some problems (easy ones?) but we have not gained a lot of capability. It's not as bad as it could be - pass@16 could have gone down. This sounds a bit strange, but it's worth covering because there are some intuitions around mode sharpening vs capability expansion in there.
 
 Say your eval set was two tasks that you had probability 0.5 of solving. Your pass@1 would be 0.5, which is just the average over those two prompts. In that same scenario, your average pass@16 for one of those prompts is
 
@@ -140,7 +140,7 @@ Our current telemetry does not suggest a motivation for the question-level diffi
 
 in vanilla GRPO, each responses summed token loss is divided by the length of that response. So we're effectively optimizing for the ratio of the advantage to reward length, which effects the positive and negative case differently.
 
-For positive rewards, what makes the ratio biggest? A high advantage with a small denominator of length. That means short correct answers are preferred over long correct answers. Great! what about negative ones? Well, our ratio gets _less_ negative as we increase the response size. So if we're going to be wrong, it's better to be long and wrong. Dr GRPO instead divides by a fixed constant, like the generation budget (2048 tokens). This eliminates the preference both for short correct responses, but also long wrong responses. Let's see the effect of that on the telemetry.
+For positive rewards, what makes the ratio biggest? A high advantage with a small denominator of length. That means short correct answers are preferred over long correct answers. Great, sounds like what we want. What about negative ones? Well, our ratio gets _less_ negative as we increase the response size. So if we're going to be wrong, it's better to be long and wrong. Dr GRPO instead divides by a fixed constant, like the generation budget (2048 tokens). This eliminates the preference both for short correct responses, but also long wrong responses. Let's see the effect of that on the telemetry.
 
 {{< figure src="img8-dr-vanilla-trunc.png" alt="" caption="" >}}
 
@@ -159,7 +159,7 @@ The cratering of our entropy makes it looks like we might be learning too fast. 
 
 As you scale up RL and as it gets agentic, you have two separate "jobs". There is the trainer, which should update the weights of your policy. The weights will be updated based on a loss, calculated with an advantage, of samples taken off of inference/rollout generation. These processes can't be done by the same GPUs at the same time. Rollouts can also take a long time to run, so you might even have many inference workers focused on rollouts.
 
-Well imagine you finally update the weights in your trainer after getting a batch, and you have a new model. You have to move these (maybe rather large) weights. If you wanted to be strictly on policy, you would send a message to each inference server to stop what it was doing - you don't want those rollouts anymore! Then wait patiently for the rollout servers to pick up the new weights, and then start again. That's slow and leaves a lot of idle GPUs you're paying for not doing anything. For this reason, we want to be able to learn from "off policy" rollouts, which is just to say rollouts that were generated by your policy maybe a few steps ago.
+Well imagine you finally update the weights in your trainer after getting a batch, and you have a new model. You have to move these (maybe rather large) weights. If you wanted to be strictly on policy, you would send a message to each inference server to stop what it was doing - you don't want those rollouts anymore. Then wait patiently for the rollout servers to pick up the new weights, and then start again. That's slow and leaves a lot of idle GPUs you're paying for not doing anything. For this reason, we want to be able to learn from "off policy" rollouts, which is just to say rollouts that were generated by your policy maybe a few steps ago.
 
 This is a very natural situation, and a large amount of RL research is based on different ideas with what we might do with that off policy data. In order to explore it, we have to be off-policy ourselves.
 
@@ -203,7 +203,7 @@ One strategy for handling these spikes is to watch for when $r_t$ takes a certai
 
 But is it possible to choose a clipping range that works for every situation?
 
-Consider this. For a token that's low probability in an old policy and becomes preferred, it's very easy for the ratio to be quite a bit greater than one. Since we're capping what $r_t$ can be, we're actually capping how much the token can change in preference. This means that low probability tokens with positive advantage (which are helpful!) are likely to have their gradients zeroed. One might imagine reasoning tokens for example that are low probability as they emerge as useful. We don't want to zero those rollouts. Increasing that value helps keep entropy alive.
+Consider this. For a token that's low probability in an old policy and becomes preferred, it's very easy for the ratio to be quite a bit greater than one. Since we're capping what $r_t$ can be, we're actually capping how much the token can change in preference. This means that low probability tokens with positive advantage (which are helpful) are likely to have their gradients zeroed. One might imagine reasoning tokens for example that are low probability as they emerge as useful. We don't want to zero those rollouts. Increasing that value helps keep entropy alive.
 
 $$
 \mathcal{L}_{\text{PPO}}(\theta) = -\min\!\Big(r_t(\theta) A_i,\, \operatorname{clip}\big(r_t(\theta),\, 1 - \epsilon_{\text{low}},\, 1 + \epsilon_{\text{high}}\big) A_i\Big)
@@ -231,7 +231,7 @@ Most of these methods looked pretty similar at relatively low levels of stalenes
 
 # Did we Generalize?
 
-We did! A bit, anyway.
+We did. A bit, anyway.
 
 {{< figure src="day11_lcb_transfer.png" alt="" caption="" >}}
 
