@@ -790,6 +790,23 @@ button#theme-toggle svg {
   font-size: 14px;
 }
 
+/* Keep row labels in view when scrolling wide benchmark tables. */
+.post-content table:has(th:nth-child(6)) {
+  font-variant-numeric: tabular-nums;
+}
+
+.post-content table:has(th:nth-child(6)) :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  min-width: 9em;
+  background: var(--theme);
+  box-shadow: 1px 0 var(--border);
+}
+
+.post-content table:has(th:nth-child(10)) th:nth-child(2) {
+  min-width: 10em;
+}
+
 .post-content hr { height: 1px; margin: 3em 0; background: var(--border); }
 
 .toc {
